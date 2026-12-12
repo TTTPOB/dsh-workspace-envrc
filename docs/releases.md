@@ -1,9 +1,7 @@
 # 构建与交付
 
-本包要求 Node >=24.9、DSH 0.2.2-rc.5、Cordis 4.1.0，并与 overlay 0.4.x 配套交付。Shell/scope 服务接口没有变化；Bash 与 MCP 回归使用独立 native executor 插件和批量 `tools.execute` 接口，不启动 Host。
+使用 Node 24.22.3、原生 direnv、DSH 0.3.0-rc.1 和 Cordis 4.2.0。测试通过真实的 SessionData、投影、原生工具注册器、Bash jobs 及 MCP 进程验证工作区选择；只对临时 fixture 进行授权测试。
 
-普通开发依赖以 npm 官方 0.2.2-rc.5 为基线；完整组合使用 Agent/preset registry 0.2.2-rc.5-fork1 与 overlay 0.4.1 正式 Release 资产。`.github/release-dependencies.json` 与 workspace overrides 固定同一组精确 URL；source 锁文件已由 pnpm 重新生成，不再使用旧 overlay 0.3.0 引导资产。
+源码安装暂用已发布的 overlay 0.4.1 测试共用接口。该版本的旧 peer 声明不适用于 RC1 正式交付。先在 overlay 仓库构建并运行 `pnpm release:pack`。在本仓库执行 `pnpm prepare:release`、`pnpm typecheck`、`pnpm test`、`pnpm release:pack`。复制依赖合同至忽略目录，将 overlay 的 version 改为 0.4.2，source 改为 `file:` 加本地 tgz 绝对路径，设置 `DSH_RELEASE_DEPENDENCIES` 指向副本，再运行 `pnpm verify:consumer`。检查器从该 tgz 读取实际 peer，在隔离目录验证两个插件的打包入口和正式 Host 共享解析。
 
-取得本地产物后，将包名到 tarball 的映射写入忽略目录下的 JSON，运行 `node .github/scripts/prepare-local.mjs <映射文件>`，在生成的 `.artifacts/local-source` 隔离副本执行 `pnpm typecheck && pnpm test && pnpm release:pack && pnpm verify:consumer`。测试保留 foreground/background Bash、原生 direnv 授权、workspace MCP 及真实 Loader composition；缺少 fork 包时标记**待 fork 包**，不删除测试。
-
-正式交付顺序为 fork DSH 包 → overlay 0.4.1 → envrc 0.4.1。等待 overlay Actions Release 资产后填入正式 URL，并用 pnpm 重新生成可移植锁文件；不得提交本机 `file:` 路径，不覆盖旧 Release。两个插件由 profile 普通 dependencies 安装（`autoInstallPeers: false`），共用插件行按 overlay 后 envrc 的顺序声明。本任务不修改真实 profile 或启停 Host。
+先发布 overlay，再用其真实不可变 URL 更新依赖合同与 workspace overrides，同步 devDependency 版本并由 pnpm 重建锁。正式验证不设置本地合同环境变量；通过后再发布 envrc。profile 关闭自动 peer 安装，按 overlay、envrc 的顺序声明。

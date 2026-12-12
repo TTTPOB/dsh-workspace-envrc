@@ -65,9 +65,10 @@ import { AgentRegistry } from '@deepseek-ai/dsh-agent'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import type { ScopeKey } from '@deepseek-ai/dsh-scope'
+import SessionData from '@deepseek-ai/dsh-session-data-persisted'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -308,9 +309,10 @@ async function makeCase(options: { enableWorkspaceMcp?: boolean } = {}): Promise
   ctx.baseUrl = pathToFileURL(join(root, 'host')).href + '/'
   await ctx.plugin(Loader)
   ctx.loader.builtins.include = Include
+  await ctx.plugin(SessionData)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(NativeToolRegistry)
   const registryConfig: WorkspaceRegistryConfig = {
     trustWorkspaceConfig: true,
     watchWorkspaceConfig: true,
@@ -455,7 +457,7 @@ function newMarker(c: LiveCase, name: string): string {
 async function viewNames(scopeCtx: Context, scope: ScopeKey | undefined): Promise<string[]> {
   const viewer = await scopeCtx.plugin({ name: 'viewer', inject: ['tools'], apply() {} })
   try {
-    return viewer.ctx.tools.schemas(scope).map((schema) => schema.name).sort()
+    return viewer.ctx.tools.getAll(scope).map((schema) => schema.name).sort()
   } finally {
     await viewer.dispose()
   }

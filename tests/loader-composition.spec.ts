@@ -55,6 +55,8 @@ function composition(workspace: string, omitMcp = false): string {
     '    enableWorkspaceMcp: true',
     '    versionCheckTimeoutMs: 5000',
     '',
+    '- id: session-data',
+    "  name: '@deepseek-ai/dsh-session-data-persisted'",
     '- id: session-projections',
     "  name: '@deepseek-ai/dsh-session-projection'",
     '',
@@ -167,7 +169,30 @@ describe('real Loader composition of dsh-workspace-envrc', () => {
         '/bin/echo', 'hi',
       ])
     } finally {
-      detach()
+      await detach()
+      await lease.release()
+    }
+  })
+
+  it('uses the current initiator even before registration and clears it for shared work', async () => {
+    const c = await bootCase(composition)
+    await c.includeReady
+    await c.ctx.loader.await()
+    const lease = await c.ctx.workspaceCordis.acquire(c.workspace)
+    const agent = makeAgent(c, lease, 'unpublished')
+    const command = 'echo scoped'
+    const resolve = () => c.ctx.shell.resolve({ command, workdir: c.workspace, timeoutMs: 5000 }).command
+    try {
+      await c.ctx.agents.withInitiator(agent, async () => {
+        const wrapped = resolve()
+        expect(wrapped).toContain(c.workspace)
+        expect(c.ctx.agents.withoutInitiator(resolve)).toBe(command)
+        await Promise.resolve()
+        expect(resolve()).toBe(wrapped)
+      })
+      expect(resolve()).toBe(command)
+    } finally {
+      await lease.release()
     }
   })
 
@@ -184,7 +209,8 @@ describe('real Loader composition of dsh-workspace-envrc', () => {
       await c.ctx.loader.await()
       expect(resolveAs(c, agent, 'echo active').command.startsWith(`exec 'direnv' 'exec' '${c.workspace}'`)).toBe(true)
     } finally {
-      detach()
+      await detach()
+      await lease.release()
     }
   })
 })

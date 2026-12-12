@@ -29,7 +29,11 @@ if (pkg.name === 'dsh-workspace-envrc') {
   const overlayManifestPath = rootRequire.resolve.paths('dsh-workspace-overlay')
     .map(dir => join(dir, 'dsh-workspace-overlay', 'package.json')).find(existsSync)
   assert(overlayManifestPath, 'Source overlay consumer is missing')
-  const overlay = JSON.parse(readFileSync(overlayManifestPath, 'utf8'))
+  const source = overrides['dsh-workspace-overlay']
+  const overlay = JSON.parse(source.startsWith('file:')
+    ? execFileSync('tar', ['-xOf', source.slice('file:'.length), 'package/package.json'], { encoding: 'utf8' })
+    : readFileSync(overlayManifestPath, 'utf8'))
+  assert.equal(overlay.version, contract.dependencies['dsh-workspace-overlay'].version)
   for (const [name, version] of Object.entries(overlay.peerDependencies)) {
     if (name.startsWith('@deepseek-ai/') && !overlay.peerDependenciesMeta?.[name]?.optional) hostDependencies[name] ??= version
   }
@@ -93,6 +97,7 @@ try {
   if (pkgName === 'dsh-progressive-tools') {
     for (const service of ['system-prompt', 'llm', 'tools']) await ctx.plugin((await import('@deepseek-ai/dsh-' + service)).default)
   } else if (pkgName === 'dsh-workspace-envrc') {
+    await ctx.plugin((await import('@deepseek-ai/dsh-session-data-persisted')).default)
     await ctx.plugin((await import('@deepseek-ai/dsh-session-projection')).default)
     await ctx.plugin((await import('@deepseek-ai/dsh-agent')).default)
     await ctx.loader.create({ id: 'overlay-provider', name: 'dsh-workspace-overlay', config: { trustWorkspaceConfig: false, watchWorkspaceConfig: false } })

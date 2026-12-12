@@ -1,4 +1,4 @@
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { Context, type Fiber } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
@@ -8,6 +8,7 @@ import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { createScope, type Scope, type ScopeKey } from '@deepseek-ai/dsh-scope'
 import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
+import SessionData from '@deepseek-ai/dsh-session-data-persisted'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
@@ -49,9 +50,10 @@ async function setup(config: WorkspaceEnvrcConfig = defaultConfig): Promise<Harn
   const registry = mutableWorkspaceRegistry()
   const fibers: Fiber[] = []
   const scopes: Scope[] = []
+  fibers.push(await ctx.plugin(SessionData))
   fibers.push(await ctx.plugin(SystemPrompt))
   fibers.push(await ctx.plugin(ToolRuntime))
-  fibers.push(await ctx.plugin(NativeToolExecutor))
+  fibers.push(await ctx.plugin(NativeToolRegistry))
   fibers.push(await ctx.plugin(SessionProjectionRegistry))
   fibers.push(await ctx.plugin(AgentRegistry))
   fibers.push(await ctx.plugin(LocalJobRegistry))
