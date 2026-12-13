@@ -7,4 +7,4 @@ minimumReleaseAgeExclude:
 blockExoticSubdeps: false
 
 overrides:
-  "dsh-workspace-overlay": "https://github.com/TTTPOB/dsh-workspace-overlay/releases/download/v0.4.1/dsh-workspace-overlay-0.4.1.tgz"
+  "dsh-workspace-overlay": "https://github.com/TTTPOB/dsh-workspace-overlay/releases/download/v0.4.2/dsh-workspace-overlay-0.4.2.tgz"

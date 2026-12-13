@@ -11,7 +11,7 @@ Runtime: DSH `0.3.0-rc.1`, Cordis `4.2.0`, Schemastery `3.20.0`. Use overlay `0.
 
 For an isolated local consumer check, set `DSH_RELEASE_DEPENDENCIES=/absolute/contract.json` to a contract with the same structure and `file:` tarball sources.
 
-[Validate and release](../.github/workflows/release.yml) uses published overlay `0.4.1` as a development fixture. Replace it with the published RC1 overlay before release; see [delivery](releases.md).
+[Validate and release](../.github/workflows/release.yml) installs the [overlay 0.4.2 release asset](https://github.com/TTTPOB/dsh-workspace-overlay/releases/download/v0.4.2/dsh-workspace-overlay-0.4.2.tgz) and verifies both plugins. See [delivery](releases.md).
 
 `node .github/scripts/prepare-local.mjs <inputs.json>` checks the local tarballs named by the input package-to-path map and prepares `.artifacts/local-source` for diagnostics only. `pnpm verify:consumer` validates packed exports and real Loader activation through the official resolver with Host-shared peers and a plugin-only profile (`autoInstallPeers: false`). The temporary fixture keeps Node ancestor lookup away from the source checkout. Schemastery is a plugin-owned runtime dependency, not a Host-shared peer. Native direnv tests operate only on disposable fixtures; no Host is launched.
 

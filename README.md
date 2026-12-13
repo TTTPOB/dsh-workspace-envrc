@@ -11,7 +11,7 @@ DSH 树外 bundle：把本机原生 direnv 环境应用到显式归属于 Agent/
 
 本地 consumer 验证可设置 `DSH_RELEASE_DEPENDENCIES=/absolute/contract.json`，使用同结构的依赖合同及 `file:` tarball 来源；不改变公开发布合同。
 
-[Validate and release](.github/workflows/release.yml) 使用已发布的 overlay `0.4.1` 作为开发夹具。发布前须更新到 RC1 配套资产，见[构建与交付](docs/releases.md)。
+[Validate and release](.github/workflows/release.yml) 从 [overlay 0.4.2 正式资产](https://github.com/TTTPOB/dsh-workspace-overlay/releases/download/v0.4.2/dsh-workspace-overlay-0.4.2.tgz) 安装依赖，按[构建与交付](docs/releases.md) 验证两个插件。
 
 `node .github/scripts/prepare-local.mjs <inputs.json>` 检查输入 JSON 中包名对应的本地 tarball，在 `.artifacts/local-source` 准备仅供诊断的副本。`pnpm verify:consumer` 在插件专属 profile（`autoInstallPeers: false`）与 Host 共享 peers 组合下，使用正式解析器检查打包入口和真实 Loader 激活；Schemastery 由插件运行依赖安装，不要求与 Host 共享实例；临时目录隔离源码 checkout 的 Node 祖先解析。原生 direnv 测试只操作临时 fixture；不启动 Host。
 
