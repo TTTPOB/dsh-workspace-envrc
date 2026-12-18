@@ -13,6 +13,7 @@
  *
  * @module dsh-workspace-envrc
  */
+import { readFileSync } from 'node:fs'
 import { Service, type Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
@@ -41,6 +42,13 @@ declare module '@deepseek-ai/cordis' {
 
 export type { WorkspaceEnvrcConfig } from './core.js'
 export { defaultConfig } from './core.js'
+
+const PACKAGE_MANIFEST = new URL('../package.json', import.meta.url)
+
+function readPackageVersion(): string {
+  const manifest = JSON.parse(readFileSync(PACKAGE_MANIFEST, 'utf8')) as { version: string }
+  return manifest.version
+}
 
 /**
  * Constructor-only seams for deterministic tests.
@@ -71,6 +79,9 @@ export default class WorkspaceEnvrc extends Service {
 
   /** Activate only once the Agent registry and the workspace registry exist. */
   static inject = ['agents', 'workspaceCordis']
+
+  /** Package version read from package.json for runtime verification. */
+  readonly version: string = readPackageVersion()
 
   /**
    * The in-flight activation preflight controller, reaped by the fiber

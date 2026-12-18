@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { Context, type Fiber } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { createScope } from '@deepseek-ai/dsh-scope'
@@ -203,5 +204,12 @@ describe('WorkspaceEnvrc projections', () => {
     ctx.set('workspaceCordis', fake)
     expect(ctx.workspaceEnvrc.workspaceForAgent(agent as unknown as Agent)).toBe('/workspaces/fake')
     expect(ctx.workspaceEnvrc.workspaceForAgent({ ctx: host } as unknown as Agent)).toBeUndefined()
+  })
+
+  it('exposes the package version from package.json', async () => {
+    const ctx = new Context()
+    await activate(ctx, defaultConfig, { spawn: okSpawn() })
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
+    expect(ctx.workspaceEnvrc.version).toBe(manifest.version)
   })
 })

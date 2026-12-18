@@ -51,4 +51,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" release/*.tgz release/SHA256SUMS --verify-tag --title "$RELEASE_TAG" --notes-file release/release-notes.md
+        run: |
+          args=(--verify-tag --title "$RELEASE_TAG" --notes-file release/release-notes.md)
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" release/*.tgz release/SHA256SUMS "${args[@]}"

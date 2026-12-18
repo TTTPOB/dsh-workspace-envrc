@@ -1,6 +1,6 @@
 {
   "name": "dsh-workspace-envrc",
-  "version": "0.4.2",
+  "version": "0.4.3-rc.1",
   "packageManager": "pnpm@11.28.5",
   "description": "Out-of-tree DSH bundle: applies the local machine's native direnv environment to explicitly Agent/workspace-owned Bash executions and local stdio workspace MCP rows. Depends on dsh-workspace-overlay; requires a host-installed direnv; never calls allow/deny or reads .envrc itself.",
   "keywords": [
